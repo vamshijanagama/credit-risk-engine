@@ -1,0 +1,75 @@
+model:
+  experiment_name: credit_risk_v1
+  registered_model_name: credit_risk_engine
+
+  xgboost:
+    n_estimators: 400
+    max_depth: 6
+    learning_rate: 0.04
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+    eval_metric: auc
+    early_stopping_rounds: 30
+
+  lightgbm:
+    n_estimators: 400
+    max_depth: 6
+    learning_rate: 0.04
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+    metric: auc
+    early_stopping_rounds: 30
+
+  ensemble:
+    xgb_weight: 0.60
+    lgbm_weight: 0.40
+
+  calibration:
+    method: isotonic
+    cv: prefit
+
+  thresholds:
+    low:    0.35   # below = LOW RISK
+    medium: 0.55   # below = MEDIUM RISK
+    high:   0.75   # below = HIGH RISK, above = REJECT
+
+training:
+  test_size: 0.20
+  val_size:  0.15
+  random_state: 42
+  cv_folds: 5
+  stratify: true
+
+features:
+  numeric:
+    - credit_score
+    - annual_income
+    - debt_to_income
+    - missed_payments_12m
+    - missed_payments_24m
+    - utilisation_rate
+    - loan_amount
+    - employment_years
+    - num_accounts
+    - avg_account_age_months
+    - num_hard_inquiries
+    - total_outstanding_balance
+    - monthly_income
+    - requested_loan_term_months
+
+  derived:
+    - loan_to_income_ratio
+    - monthly_payment_to_income
+    - credit_utilisation_band
+    - payment_history_score
+    - stability_score
+    - income_per_account
+
+monitoring:
+  psi_threshold: 0.25
+  ks_threshold:  0.10
+  check_interval_hours: 6
